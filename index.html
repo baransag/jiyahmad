@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glam Mart by Jiya Ahmad | Luxury Beauty & Lifestyle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,400;1,600&family=Josefin+Sans:wght@100;200;300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<style>
+:root{
+--black:#040404;--dark:#0b0b0b;--surface:#111111;--surface2:#161616;
+--pink:#ff1a8c;--pink2:#ff6ec7;--pink-glow:rgba(255,26,140,.28);
+--gold:#c9a96e;--gold2:#e8c99a;
+--white:#ffffff;--gray:#777;--lgray:#ccc;
+--glass:rgba(255,255,255,.04);--gb:rgba(255,255,255,.07);
+--fd:'Cormorant Garamond',serif;--fh:'Playfair Display',serif;--fb:'Josefin Sans',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--black);color:var(--white);font-family:var(--fb);overflow-x:hidden;cursor:none;}
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-track{background:var(--black);}::-webkit-scrollbar-thumb{background:var(--pink);}
+
+/* ─── CURSOR ─── */
+#cur{width:10px;height:10px;background:var(--pink);border-radius:50%;position:fixed;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);transition:width .2s,height .2s;mix-blend-mode:difference;}
+#cur2{width:36px;height:36px;border:1px solid rgba(255,26,140,.6);border-radius:50%;position:fixed;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:all .18s ease;}
+body:hover #cur{width:12px;height:12px;}
+a:hover~#cur,button:hover~#cur{width:20px;height:20px;}
+
+/* ─── LOADER ─── */
+#loader{position:fixed;inset:0;background:var(--black);z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:32px;transition:opacity .8s ease,visibility .8s ease;}
+#loader.hide{opacity:0;visibility:hidden;}
+.ld-logo{font-family:var(--fd);font-size:clamp(2rem,5vw,3.5rem);font-weight:600;letter-spacing:.35em;color:transparent;-webkit-text-stroke:1px var(--pink);animation:glw 1.4s ease infinite alternate;}
+@keyframes glw{from{text-shadow:0 0 20px var(--pink);}to{text-shadow:0 0 50px var(--pink),0 0 100px var(--pink2);}}
+.ld-sub{font-size:.6rem;letter-spacing:.6em;text-transform:uppercase;color:var(--gray);}
+.ld-bar{width:220px;height:1px;background:rgba(255,255,255,.1);position:relative;overflow:hidden;}
+.ld-bar::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,var(--pink),transparent);animation:lsweep 1.2s ease infinite;}
+@keyframes lsweep{to{left:200%;}}
+.ld-pct{font-size:.65rem;letter-spacing:.3em;color:var(--pink);}
+
+/* ─── NAVBAR ─── */
+#nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:22px 60px;display:flex;align-items:center;justify-content:space-between;background:rgba(4,4,4,.55);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);border-bottom:1px solid var(--gb);transition:all .4s ease;}
+#nav.scrolled{padding:14px 60px;background:rgba(4,4,4,.88);}
+.nav-logo{font-family:var(--fd);font-size:1.7rem;font-weight:600;letter-spacing:.08em;cursor:none;text-decoration:none;color:var(--white);}
+.nav-logo em{color:var(--pink);font-style:italic;}
+.nav-links{display:flex;gap:38px;list-style:none;}
+.nav-links a{color:var(--lgray);text-decoration:none;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;font-weight:300;transition:all .3s;position:relative;}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:1px;background:var(--pink);box-shadow:0 0 8px var(--pink);transition:width .3s;}
+.nav-links a:hover{color:var(--white);}
+.nav-links a:hover::after{width:100%;}
+.nav-actions{display:flex;align-items:center;gap:14px;}
+.nav-icon{background:none;border:none;color:var(--white);cursor:none;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:all .3s;position:relative;border-radius:50%;}
+.nav-icon:hover{color:var(--pink);filter:drop-shadow(0 0 6px var(--pink));}
+.cart-badge{position:absolute;top:4px;right:4px;background:var(--pink);color:#fff;font-size:.55rem;width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+.wa-nav{background:linear-gradient(135deg,#25d366,#128c7e);border:none;color:#fff;padding:9px 18px;border-radius:50px;font-size:.65rem;letter-spacing:.15em;cursor:none;font-family:var(--fb);transition:all .3s;display:flex;align-items:center;gap:6px;}
+.wa-nav:hover{box-shadow:0 8px 28px rgba(37,211,102,.4);transform:translateY(-1px);}
+@media(max-width:1024px){#nav{padding:16px 24px;}#nav.scrolled{padding:12px 24px;}.nav-links{display:none;}}
+
+/* ─── HERO ─── */
+#hero{min-height:100vh;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.hero-bg{position:absolute;inset:0;background:var(--black);}
+.hero-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.18;}
+.hero-ov{position:absolute;inset:0;background:radial-gradient(ellipse at 25% 60%,rgba(255,26,140,.18) 0%,transparent 55%),radial-gradient(ellipse at 75% 40%,rgba(201,169,110,.1) 0%,transparent 55%),linear-gradient(180deg,transparent 40%,var(--black) 100%);}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,26,140,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,26,140,.04) 1px,transparent 1px);background-size:55px 55px;animation:gmv 22s linear infinite;}
+@keyframes gmv{to{background-position:0 55px;}}
+#ptc{position:absolute;inset:0;pointer-events:none;}
+.hero-inner{position:relative;z-index:10;text-align:center;max-width:950px;padding:0 24px;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,26,140,.35);padding:7px 22px;font-size:.62rem;letter-spacing:.45em;text-transform:uppercase;color:var(--pink);margin-bottom:36px;background:rgba(255,26,140,.06);border-radius:50px;animation:fdin .8s ease forwards;}
+@keyframes fdin{from{opacity:0;transform:translateY(-15px);}to{opacity:1;transform:translateY(0);}}
+.hero-title{font-family:var(--fd);font-size:clamp(3rem,8.5vw,7.5rem);font-weight:300;line-height:1.03;letter-spacing:-.01em;margin-bottom:28px;}
+.hero-title .ln{display:block;overflow:hidden;}
+.hero-title .ln span{display:block;opacity:0;transform:translateY(105%);animation:sup 1s cubic-bezier(.22,1,.36,1) forwards;}
+.hero-title .ln:nth-child(1) span{animation-delay:.2s;}
+.hero-title .ln:nth-child(2) span{animation-delay:.38s;}
+.hero-title .ln:nth-child(3) span{animation-delay:.55s;}
+@keyframes sup{to{opacity:1;transform:translateY(0);}}
+.hero-title em{font-style:italic;color:var(--pink);text-shadow:0 0 50px rgba(255,26,140,.5);}
+.hero-title .gd{background:linear-gradient(90deg,var(--gold),var(--gold2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero-sub{font-size:.78rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gray);margin-bottom:52px;opacity:0;animation:fdin .8s ease .85s forwards;}
+.hero-ctas{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;opacity:0;animation:fdin .8s ease 1.1s forwards;}
+.btn-p{background:var(--pink);color:#fff;border:none;padding:16px 42px;font-family:var(--fb);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;cursor:none;transition:all .4s;position:relative;overflow:hidden;}
+.btn-p::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.18);transform:translateX(-120%) skewX(-12deg);transition:transform .4s;}
+.btn-p:hover::before{transform:translateX(200%) skewX(-12deg);}
+.btn-p:hover{box-shadow:0 0 50px rgba(255,26,140,.5),0 0 100px rgba(255,26,140,.2);transform:translateY(-2px);}
+.btn-o{background:transparent;color:var(--white);border:1px solid rgba(255,255,255,.28);padding:16px 42px;font-family:var(--fb);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;cursor:none;transition:all .4s;}
+.btn-o:hover{border-color:var(--pink);color:var(--pink);box-shadow:0 0 24px rgba(255,26,140,.2);}
+.scroll-ind{position:absolute;bottom:38px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:10;opacity:0;animation:fdin 1s ease 1.8s forwards;}
+.scroll-ind span{font-size:.58rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gray);}
+.si-line{width:1px;height:48px;background:linear-gradient(180deg,var(--pink),transparent);animation:spls 2s ease infinite;}
+@keyframes spls{0%,100%{opacity:.3;}50%{opacity:1;}}
+
+/* ─── MARQUEE ─── */
+.marquee{background:var(--pink);padding:11px 0;overflow:hidden;}
+.mq-inner{display:flex;animation:mq 18s linear infinite;white-space:nowrap;}
+.mq-item{font-size:.62rem;letter-spacing:.45em;text-transform:uppercase;padding:0 36px;color:#fff;}
+.mq-dot{color:rgba(255,255,255,.5);padding-right:36px;}
+@keyframes mq{to{transform:translateX(-50%);}}
+
+/* ─── STATS ─── */
+.stats{background:var(--surface);border-top:1px solid var(--gb);border-bottom:1px solid var(--gb);padding:38px 60px;display:flex;justify-content:space-around;flex-wrap:wrap;gap:24px;}
+.stat{text-align:center;}
+.stat-n{font-family:var(--fd);font-size:2.6rem;font-weight:600;color:var(--pink);display:block;text-shadow:0 0 24px var(--pink-glow);}
+.stat-l{font-size:.62rem;letter-spacing:.35em;text-transform:uppercase;color:var(--gray);}
+
+/* ─── SECTION COMMON ─── */
+.sec-tag{font-size:.62rem;letter-spacing:.5em;text-transform:uppercase;color:var(--pink);margin-bottom:12px;}
+.sec-h{font-family:var(--fh);font-size:clamp(1.8rem,4vw,3.2rem);font-weight:400;line-height:1.1;}
+.sec-h em{font-style:italic;color:var(--pink);}
+
+/* ─── 3D SHOWCASE ─── */
+#showcase{padding:90px 60px 60px;position:relative;overflow:hidden;}
+.sh-header{text-align:center;margin-bottom:56px;}
+#cv3d{width:100%;height:520px;display:block;border:1px solid var(--gb);cursor:grab;}
+#cv3d:active{cursor:grabbing;}
+.sh-hint{text-align:center;margin-top:18px;font-size:.6rem;letter-spacing:.35em;color:var(--gray);text-transform:uppercase;}
+.sh-hint span{color:var(--pink);}
+
+/* ─── CATEGORIES ─── */
+#cats{padding:70px 60px 40px;}
+.cats-hd{text-align:center;margin-bottom:50px;}
+.cat-list{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
+.cat-btn{background:var(--surface);border:1px solid var(--gb);color:var(--gray);padding:11px 22px;font-family:var(--fb);font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;cursor:none;transition:all .3s;border-radius:2px;display:flex;align-items:center;gap:8px;}
+.cat-btn:hover,.cat-btn.active{background:rgba(255,26,140,.1);border-color:var(--pink);color:var(--white);box-shadow:0 0 20px rgba(255,26,140,.2);}
+
+/* ─── PRODUCTS ─── */
+#prods{padding:20px 60px 90px;}
+.prods-hd{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:44px;flex-wrap:wrap;gap:16px;}
+.search-box{background:var(--surface);border:1px solid var(--gb);padding:10px 18px;display:flex;align-items:center;gap:10px;width:260px;}
+.search-box input{background:none;border:none;color:var(--white);font-family:var(--fb);font-size:.8rem;outline:none;width:100%;}
+.search-box input::placeholder{color:var(--gray);}
+.prods-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:22px;}
+
+/* ─── PRODUCT CARD ─── */
+.pcard{background:var(--surface);border:1px solid var(--gb);transition:all .4s cubic-bezier(.22,1,.36,1);cursor:none;position:relative;overflow:hidden;transform-style:preserve-3d;}
+.pcard:hover{border-color:rgba(255,26,140,.4);box-shadow:0 22px 60px rgba(0,0,0,.5),0 0 40px rgba(255,26,140,.1);transform:translateY(-8px);}
+.pc-img{position:relative;aspect-ratio:1;overflow:hidden;background:var(--surface2);}
+.pc-img img{width:100%;height:100%;object-fit:cover;transition:transform .7s ease;}
+.pcard:hover .pc-img img{transform:scale(1.07);}
+.pc-badge{position:absolute;top:10px;left:10px;background:var(--pink);color:#fff;font-size:.58rem;padding:4px 10px;letter-spacing:.1em;text-transform:uppercase;z-index:2;}
+.pc-ov{position:absolute;inset:0;background:rgba(4,4,4,.65);display:flex;align-items:center;justify-content:center;gap:10px;opacity:0;transition:opacity .35s;z-index:3;}
+.pcard:hover .pc-ov{opacity:1;}
+.ov-btn{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(10px);color:#fff;padding:9px 18px;font-size:.65rem;letter-spacing:.1em;cursor:none;transition:all .3s;font-family:var(--fb);}
+.ov-btn:hover,.ov-btn.pk{background:var(--pink);border-color:var(--pink);}
+.img-dots{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:4;}
+.idot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.35);transition:all .3s;}
+.idot.on{background:var(--pink);width:12px;border-radius:2px;}
+.pc-body{padding:18px 20px 22px;}
+.pc-cat{font-size:.58rem;letter-spacing:.3em;text-transform:uppercase;color:var(--pink);margin-bottom:7px;}
+.pc-name{font-family:var(--fh);font-size:1.05rem;font-weight:400;margin-bottom:9px;line-height:1.3;}
+.pc-stars{color:var(--gold);font-size:.7rem;letter-spacing:2px;}
+.pc-rev{font-size:.62rem;color:var(--gray);margin-left:6px;}
+.pc-price{display:flex;align-items:center;gap:10px;margin-top:10px;}
+.pc-cur{font-family:var(--fd);font-size:1.3rem;font-weight:600;}
+.pc-ori{font-size:.85rem;color:var(--gray);text-decoration:line-through;}
+.pc-disc{font-size:.6rem;color:var(--pink);background:rgba(255,26,140,.1);padding:2px 8px;border-radius:2px;}
+
+/* ─── PRODUCT MODAL ─── */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(14px);z-index:5000;display:none;align-items:center;justify-content:center;padding:20px;}
+.mo.on{display:flex;}
+#pm .mi{background:var(--dark);border:1px solid var(--gb);max-width:980px;width:100%;max-height:92vh;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;position:relative;}
+.mo-close{position:absolute;top:18px;right:18px;background:rgba(255,255,255,.06);border:1px solid var(--gb);color:var(--white);width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:none;font-size:.9rem;transition:all .3s;z-index:10;}
+.mo-close:hover{border-color:var(--pink);color:var(--pink);}
+.pm-left{display:flex;flex-direction:column;background:var(--surface);}
+#pm3d{width:100%;height:260px;display:block;background:var(--black);}
+.pm-main{width:100%;aspect-ratio:1;object-fit:cover;display:block;}
+.pm-thumbs{display:flex;gap:6px;padding:10px;overflow-x:auto;background:var(--surface2);flex-shrink:0;}
+.pm-thumbs::-webkit-scrollbar{height:2px;}
+.pmth{width:54px;height:54px;object-fit:cover;opacity:.45;cursor:none;transition:all .3s;flex-shrink:0;border:1px solid transparent;}
+.pmth.on,.pmth:hover{opacity:1;border-color:var(--pink);}
+.pm-right{padding:36px 30px 24px;display:flex;flex-direction:column;gap:18px;overflow-y:auto;}
+.pm-cat{font-size:.62rem;letter-spacing:.4em;text-transform:uppercase;color:var(--pink);}
+.pm-name{font-family:var(--fh);font-size:1.9rem;font-weight:400;line-height:1.2;}
+.pm-pr{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.pm-price{font-family:var(--fd);font-size:2rem;font-weight:600;}
+.pm-orig{color:var(--gray);text-decoration:line-through;font-size:1.05rem;}
+.pm-save{background:rgba(255,26,140,.1);color:var(--pink);padding:3px 12px;font-size:.65rem;border:1px solid rgba(255,26,140,.3);}
+.pm-div{height:1px;background:var(--gb);}
+.pm-desc{font-size:.84rem;line-height:1.85;color:var(--lgray);}
+.pm-det-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.pm-det{background:var(--surface);padding:10px 12px;border-left:2px solid var(--pink);}
+.pm-det-l{font-size:.58rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gray);margin-bottom:3px;}
+.pm-det-v{font-size:.82rem;}
+.qty-row{display:flex;align-items:center;gap:14px;}
+.qty-lbl{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gray);}
+.qty-ctrl{display:flex;align-items:center;border:1px solid var(--gb);}
+.qty-b{background:none;border:none;color:var(--white);width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:none;font-size:1rem;transition:background .3s;}
+.qty-b:hover{background:var(--pink);}
+.qty-v{width:46px;text-align:center;font-family:var(--fd);font-size:1.1rem;background:var(--surface);padding:6px;color:var(--white);}
+.pm-acts{display:flex;flex-direction:column;gap:9px;}
+.btn-wa{background:linear-gradient(135deg,#25d366,#128c7e);color:#fff;border:none;padding:15px;width:100%;font-family:var(--fb);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;cursor:none;transition:all .3s;display:flex;align-items:center;justify-content:center;gap:10px;}
+.btn-wa:hover{box-shadow:0 10px 32px rgba(37,211,102,.4);transform:translateY(-1px);}
+.btn-cart-add{background:transparent;color:var(--white);border:1px solid var(--pink);padding:13px;width:100%;font-family:var(--fb);font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;cursor:none;transition:all .3s;}
+.btn-cart-add:hover{background:rgba(255,26,140,.12);box-shadow:0 0 22px rgba(255,26,140,.25);}
+@media(max-width:768px){#pm .mi{grid-template-columns:1fr;}#pm3d{height:200px;}.pm-right{padding:20px;}#prods,#cats,#showcase{padding:40px 20px;}.prods-hd{flex-direction:column;}.search-box{width:100%;}.stats{padding:30px 20px;}}
+
+/* ─── CART MODAL ─── */
+#cm .mi{background:var(--dark);border:1px solid var(--gb);max-width:480px;width:100%;max-height:88vh;overflow-y:auto;position:relative;}
+.cm-hd{padding:28px 28px 20px;border-bottom:1px solid var(--gb);display:flex;justify-content:space-between;align-items:center;}
+.cm-title{font-family:var(--fh);font-size:1.5rem;font-weight:400;}
+.cm-body{padding:16px 28px;}
+.ci{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--gb);align-items:center;}
+.ci img{width:66px;height:66px;object-fit:cover;flex-shrink:0;}
+.ci-info{flex:1;}
+.ci-name{font-family:var(--fh);font-size:.95rem;margin-bottom:4px;}
+.ci-price{font-family:var(--fd);color:var(--pink);font-size:.95rem;}
+.ci-qty{font-size:.7rem;color:var(--gray);}
+.ci-rm{background:none;border:none;color:var(--gray);cursor:none;font-size:.8rem;padding:4px 8px;transition:color .3s;}
+.ci-rm:hover{color:var(--pink);}
+.cm-ft{padding:18px 28px 28px;border-top:1px solid var(--gb);}
+.cm-total{display:flex;justify-content:space-between;font-family:var(--fd);font-size:1.5rem;margin-bottom:18px;}
+.cart-empty{text-align:center;padding:60px 20px;color:var(--gray);}
+.ce-icon{font-size:3.5rem;display:block;margin-bottom:16px;}
+
+/* ─── CHECKOUT MODAL ─── */
+#chm .mi{background:var(--dark);border:1px solid var(--gb);max-width:580px;width:100%;max-height:92vh;overflow-y:auto;position:relative;}
+.ch-hd{padding:36px 36px 20px;border-bottom:1px solid var(--gb);}
+.ch-title{font-family:var(--fh);font-size:1.7rem;font-weight:400;}
+.ch-sub{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gray);margin-top:4px;}
+.ch-body{padding:24px 36px 36px;}
+.fg{margin-bottom:18px;}
+.fl{display:block;font-size:.62rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gray);margin-bottom:7px;}
+.fi{width:100%;background:var(--surface);border:1px solid var(--gb);color:var(--white);padding:13px 15px;font-family:var(--fb);font-size:.88rem;outline:none;transition:border-color .3s;}
+.fi:focus{border-color:var(--pink);}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.pay-sec{margin-top:26px;}
+.pay-title{font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gray);margin-bottom:14px;}
+.pay-methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px;}
+.pmc{background:var(--surface);border:2px solid var(--gb);padding:16px;cursor:none;transition:all .3s;text-align:center;}
+.pmc.sel,.pmc:hover{border-color:var(--pink);background:rgba(255,26,140,.06);}
+.pmc-icon{font-size:1.8rem;margin-bottom:7px;}
+.pmc-name{font-size:.75rem;font-weight:500;}
+.pay-info{background:var(--surface);border:1px solid var(--gb);border-left:3px solid var(--pink);padding:18px 20px;font-size:.82rem;line-height:1.9;color:var(--lgray);}
+.pay-info strong{color:var(--pink);display:block;font-family:var(--fh);font-size:1.05rem;margin-bottom:6px;}
+.ord-sum{background:var(--surface2);padding:18px;margin-bottom:18px;}
+.os-title{font-size:.65rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gray);margin-bottom:14px;}
+.os-row{display:flex;justify-content:space-between;font-size:.82rem;padding:5px 0;border-bottom:1px solid var(--gb);}
+.os-total{display:flex;justify-content:space-between;font-family:var(--fd);font-size:1.25rem;padding-top:10px;color:var(--pink);}
+
+/* ─── TOAST ─── */
+#toast{position:fixed;bottom:28px;right:28px;background:var(--surface);border:1px solid var(--gb);border-left:3px solid var(--pink);padding:14px 22px;font-size:.82rem;z-index:99000;transform:translateX(200%);transition:transform .4s ease;max-width:280px;}
+#toast.on{transform:translateX(0);}
+
+/* ─── FOOTER ─── */
+footer{background:var(--surface);border-top:1px solid var(--gb);padding:60px 60px 36px;margin-top:40px;}
+.ft-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:40px;margin-bottom:44px;}
+.ft-logo{font-family:var(--fd);font-size:2rem;font-weight:600;margin-bottom:14px;}
+.ft-logo em{color:var(--pink);font-style:italic;}
+.ft-desc{font-size:.78rem;line-height:1.85;color:var(--gray);margin-bottom:22px;}
+.ft-social{display:flex;gap:10px;}
+.ft-si{width:34px;height:34px;border:1px solid var(--gb);display:flex;align-items:center;justify-content:center;font-size:.9rem;cursor:none;transition:all .3s;}
+.ft-si:hover{border-color:var(--pink);color:var(--pink);}
+.ft-h{font-size:.62rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gray);margin-bottom:18px;}
+.ft-links{list-style:none;display:flex;flex-direction:column;gap:11px;}
+.ft-links a{color:var(--lgray);text-decoration:none;font-size:.82rem;transition:color .3s;}
+.ft-links a:hover{color:var(--pink);}
+.ft-bot{border-top:1px solid var(--gb);padding-top:26px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+.ft-copy{font-size:.7rem;color:var(--gray);}
+.ft-heart{color:var(--pink);}
+@media(max-width:900px){.ft-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:540px){.ft-grid{grid-template-columns:1fr;}.pay-methods{grid-template-columns:1fr;}.fg-row{grid-template-columns:1fr;}}
+
+/* ─── REVEAL ANIMATIONS ─── */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s ease,transform .8s ease;}
+.reveal.in{opacity:1;transform:translateY(0);}
+.reveal-l{opacity:0;transform:translateX(-40px);transition:opacity .8s ease,transform .8s ease;}
+.reveal-l.in{opacity:1;transform:translateX(0);}
+.reveal-r{opacity:0;transform:translateX(40px);transition:opacity .8s ease,transform .8s ease;}
+.reveal-r.in{opacity:1;transform:translateX(0);}
+
+/* ─── SEARCH OVERLAY ─── */
+#srch-ov{position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:2000;display:none;align-items:flex-start;justify-content:center;padding:120px 40px 40px;backdrop-filter:blur(20px);}
+#srch-ov.on{display:flex;}
+.srch-inner{width:100%;max-width:720px;}
+.srch-inp{width:100%;background:none;border:none;border-bottom:1px solid rgba(255,255,255,.25);color:var(--white);font-family:var(--fd);font-size:clamp(2rem,5vw,3.5rem);padding:16px 0;outline:none;}
+.srch-inp::placeholder{color:var(--gray);}
+.srch-label{font-size:.6rem;letter-spacing:.4em;text-transform:uppercase;color:var(--gray);margin-bottom:12px;}
+.srch-results{margin-top:28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;max-height:55vh;overflow-y:auto;}
+.sr-item{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.04);padding:10px 14px;cursor:none;transition:all .3s;border:1px solid transparent;}
+.sr-item:hover{background:rgba(255,26,140,.1);border-color:rgba(255,26,140,.3);}
+.sr-img{width:44px;height:44px;object-fit:cover;flex-shrink:0;}
+.sr-name{font-size:.82rem;line-height:1.3;}
+.sr-price{font-size:.72rem;color:var(--pink);}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cur"></div>
+<div id="cur2"></div>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="ld-logo">GLAM MART</div>
+  <div class="ld-sub">by Jiya Ahmad · Luxury Curated</div>
+  <div class="ld-bar"></div>
+  <div class="ld-pct" id="ld-pct">0%</div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- NAVBAR -->
+<nav id="nav">
+  <a class="nav-logo" href="#hero"><em>Glam</em> Mart</a>
+  <ul class="nav-links">
+    <li><a href="#showcase">3D Showcase</a></li>
+    <li><a href="#cats">Shop</a></li>
+    <li><a href="#prods">Products</a></li>
+    <li><a href="#footer">Contact</a></li>
+  </ul>
+  <div class="nav-actions">
+    <button class="nav-icon" onclick="openSearch()" title="Search">🔍</button>
+    <button class="nav-icon" onclick="openCart()" title="Cart">
+      🛒<span class="cart-badge" id="cart-badge">0</span>
+    </button>
+    <button class="wa-nav" onclick="openWhatsApp()">
+      <span>💬</span> WhatsApp
+    </button>
+  </div>
+</nav>
+
+<!-- SEARCH OVERLAY -->
+<div id="srch-ov" onclick="if(event.target===this)closeSearch()">
+  <div class="srch-inner">
+    <div class="srch-label">Search Products</div>
+    <input class="srch-inp" id="srch-inp" placeholder="Type to search…" oninput="doSearch(this.value)" autocomplete="off">
+    <div class="srch-results" id="srch-results"></div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg">
+    <video class="hero-vid" autoplay muted loop playsinline>
+      <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+    </video>
+    <div class="hero-ov"></div>
+    <div class="hero-grid"></div>
+    <canvas id="ptc"></canvas>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-badge">✦ Pakistan's Premium Beauty Destination ✦</div>
+    <h1 class="hero-title">
+      <span class="ln"><span>Redefine</span></span>
+      <span class="ln"><span><em>Your Beauty</em></span></span>
+      <span class="ln"><span class="gd">Journey</span></span>
+    </h1>
+    <p class="hero-sub">Jewelry · Makeup · Skin Care · Perfumes · Clothes · More</p>
+    <div class="hero-ctas">
+      <button class="btn-p" onclick="scrollToCats()">Explore Collection</button>
+      <button class="btn-o" onclick="openWhatsApp()">Order via WhatsApp</button>
+    </div>
+  </div>
+  <div class="scroll-ind">
+    <span>Scroll</span>
+    <div class="si-line"></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee">
+  <div class="mq-inner" id="mq">
+    <span class="mq-item">Luxury Jewelry</span><span class="mq-dot">✦</span>
+    <span class="mq-item">Premium Makeup</span><span class="mq-dot">✦</span>
+    <span class="mq-item">K-Beauty Skincare</span><span class="mq-dot">✦</span>
+    <span class="mq-item">Signature Perfumes</span><span class="mq-dot">✦</span>
+    <span class="mq-item">Designer Clothes</span><span class="mq-dot">✦</span>
+    <span class="mq-item">Baby Essentials</span><span class="mq-dot">✦</span>
+    <span class="mq-item">Home Luxury</span><span class="mq-dot">✦</span>
+    <span class="mq-item">Free Delivery PKR 2000+</span><span class="mq-dot">✦</span>
+    <span class="mq-item">Cash on Delivery</span><span class="mq-dot">✦</span>
+    <span class="mq-item">JazzCash · Easypaisa</span><span class="mq-dot">✦</span>
+    <!-- Repeat for seamless loop -->
+    <span class="mq-item">Luxury Jewelry</span><span class="mq-dot">✦</span>
+    <span class="mq-item">Premium Makeup</span><span class="mq-dot">✦</span>
+    <span class="mq-item">K-Beauty Skincare</span><span class="mq-dot">✦</span>
+    <span class="mq-item">Signature Perfumes</span><span class="mq-dot">✦</span>
+    <span class="mq-item">Designer Clothes</span><span class="mq-dot">✦</span>
+    <span class="mq-item">Baby Essentials</span><span class="mq-dot">✦</span>
+    <span class="mq-item">Home Luxury</span><span class="mq-dot">✦</span>
+    <span class="mq-item">Free Delivery PKR 2000+</span><span class="mq-dot">✦</span>
+    <span class="mq-item">Cash on Delivery</span><span class="mq-dot">✦</span>
+    <span class="mq-item">JazzCash · Easypaisa</span><span class="mq-dot">✦</span>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats reveal">
+  <div class="stat"><span class="stat-n" data-target="50000">0</span><span class="stat-l">Happy Customers</span></div>
+  <div class="stat"><span class="stat-n" data-target="500">0</span><span class="stat-l">Premium Products</span></div>
+  <div class="stat"><span class="stat-n" data-target="8">0</span><span class="stat-l">Categories</span></div>
+  <div class="stat"><span class="stat-n" data-target="99">0</span><span class="stat-l">% Satisfaction Rate</span></div>
+</div>
+
+<!-- 3D SHOWCASE -->
+<section id="showcase">
+  <div class="sh-header reveal">
+    <div class="sec-tag">✦ Interactive 3D Experience ✦</div>
+    <h2 class="sec-h">Explore in <em>Three Dimensions</em></h2>
+  </div>
+  <canvas id="cv3d"></canvas>
+  <div class="sh-hint">🖱 <span>Drag to rotate</span> · Click a product to view details · Scroll to zoom</div>
+</section>
+
+<!-- CATEGORIES -->
+<section id="cats">
+  <div class="cats-hd reveal">
+    <div class="sec-tag">✦ Shop by Category ✦</div>
+    <h2 class="sec-h">Find Your <em>Perfect Match</em></h2>
+  </div>
+  <div class="cat-list" id="cat-list"></div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="prods">
+  <div class="prods-hd">
+    <div class="reveal-l">
+      <div class="sec-tag">✦ Curated Collection ✦</div>
+      <h2 class="sec-h">Our <em>Products</em></h2>
+    </div>
+    <div class="search-box reveal-r">
+      <span>🔍</span>
+      <input type="text" placeholder="Search…" oninput="filterBySearch(this.value)">
+    </div>
+  </div>
+  <div class="prods-grid" id="prods-grid"></div>
+</section>
+
+<!-- PRODUCT DETAIL MODAL -->
+<div class="mo" id="pm" onclick="if(event.target===this)closePM()">
+  <div class="mi">
+    <button class="mo-close" onclick="closePM()">✕</button>
+    <div class="pm-left">
+      <canvas id="pm3d"></canvas>
+      <img class="pm-main" id="pm-main" src="" alt="">
+      <div class="pm-thumbs" id="pm-thumbs"></div>
+    </div>
+    <div class="pm-right" id="pm-right">
+      <!-- filled by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- CART MODAL -->
+<div class="mo" id="cm" onclick="if(event.target===this)closeCart()">
+  <div class="mi">
+    <button class="mo-close" onclick="closeCart()">✕</button>
+    <div class="cm-hd">
+      <div class="cm-title">Your Cart</div>
+    </div>
+    <div class="cm-body" id="cm-body"></div>
+    <div class="cm-ft" id="cm-ft"></div>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="mo" id="chm" onclick="if(event.target===this)closeCheckout()">
+  <div class="mi">
+    <button class="mo-close" onclick="closeCheckout()">✕</button>
+    <div class="ch-hd">
+      <div class="ch-title">Checkout</div>
+      <div class="ch-sub">Glam Mart by Jiya Ahmad</div>
+    </div>
+    <div class="ch-body">
+      <div class="ord-sum" id="ord-sum"></div>
+      <div class="fg"><label class="fl">Full Name *</label><input class="fi" id="ch-name" placeholder="Your full name"></div>
+      <div class="fg-row">
+        <div class="fg"><label class="fl">Phone Number *</label><input class="fi" id="ch-phone" placeholder="+92 300 0000000"></div>
+        <div class="fg"><label class="fl">City *</label><input class="fi" id="ch-city" placeholder="Lahore, Karachi…"></div>
+      </div>
+      <div class="fg"><label class="fl">Full Address *</label><input class="fi" id="ch-addr" placeholder="House no, Street, Area"></div>
+      <div class="fg"><label class="fl">Order Notes (Optional)</label><input class="fi" id="ch-note" placeholder="Any special instructions?"></div>
+      <div class="pay-sec">
+        <div class="pay-title">Select Payment Method</div>
+        <div class="pay-methods">
+          <div class="pmc sel" onclick="selectPay(this,'jazzcash')" data-pay="jazzcash">
+            <div class="pmc-icon">🔷</div>
+            <div class="pmc-name">JazzCash</div>
+          </div>
+          <div class="pmc" onclick="selectPay(this,'easypaisa')" data-pay="easypaisa">
+            <div class="pmc-icon">🟢</div>
+            <div class="pmc-name">Easypaisa</div>
+          </div>
+          <div class="pmc" onclick="selectPay(this,'cod')" data-pay="cod">
+            <div class="pmc-icon">💵</div>
+            <div class="pmc-name">Cash on Delivery</div>
+          </div>
+          <div class="pmc" onclick="selectPay(this,'bank')" data-pay="bank">
+            <div class="pmc-icon">🏦</div>
+            <div class="pmc-name">Bank Transfer</div>
+          </div>
+        </div>
+        <div class="pay-info" id="pay-info">
+          <strong>JazzCash Payment Details</strong>
+          Account Number: <strong>0300-1234567</strong><br>
+          Account Title: <strong>Jiya Ahmad</strong><br>
+          After payment, send screenshot on WhatsApp for order confirmation.
+        </div>
+      </div>
+      <br>
+      <button class="btn-p" style="width:100%;padding:18px;font-size:.8rem;" onclick="placeOrder()">✦ Place Order via WhatsApp ✦</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer id="footer">
+  <div class="ft-grid">
+    <div>
+      <div class="ft-logo"><em>Glam</em> Mart</div>
+      <div class="ft-desc">Pakistan's most trusted luxury beauty & lifestyle destination. Curated with love by Jiya Ahmad. Premium quality, authentic products, delivered to your door.</div>
+      <div class="ft-social">
+        <div class="ft-si">📘</div>
+        <div class="ft-si">📸</div>
+        <div class="ft-si">🎵</div>
+        <div class="ft-si">▶</div>
+      </div>
+    </div>
+    <div>
+      <div class="ft-h">Shop</div>
+      <ul class="ft-links">
+        <li><a href="#" onclick="filterCat('jewelry')">Jewelry</a></li>
+        <li><a href="#" onclick="filterCat('makeup')">Makeup</a></li>
+        <li><a href="#" onclick="filterCat('skincare')">Skin Care</a></li>
+        <li><a href="#" onclick="filterCat('perfumes')">Perfumes</a></li>
+        <li><a href="#" onclick="filterCat('clothes')">Clothes</a></li>
+        <li><a href="#" onclick="filterCat('household')">Household</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-h">Help</div>
+      <ul class="ft-links">
+        <li><a href="#">Shipping Policy</a></li>
+        <li><a href="#">Return Policy</a></li>
+        <li><a href="#">Size Guide</a></li>
+        <li><a href="#">Track Order</a></li>
+        <li><a href="#">FAQ</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="ft-h">Contact</div>
+      <ul class="ft-links">
+        <li><a href="#">📱 +92 300 1234567</a></li>
+        <li><a href="#">💬 WhatsApp Orders</a></li>
+        <li><a href="#">📧 hello@glammart.pk</a></li>
+        <li><a href="#">📍 Lahore, Pakistan</a></li>
+        <li><a href="#">⏰ Mon–Sat 10am–8pm</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="ft-bot">
+    <div class="ft-copy">© 2025 Glam Mart by Jiya Ahmad. All rights reserved.</div>
+    <div class="ft-copy">Made with <span class="ft-heart">♥</span> in Pakistan</div>
+  </div>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+// PRODUCT DATA (embedded – same as products.json)
+// ═══════════════════════════════════════════════════════════════════
+const STORE = {whatsapp:'+923001234567',jazzcash:'0300-1234567',easypaisa:'0300-7654321',name:'Glam Mart by Jiya Ahmad'};
+
+function mkImgs(cat,off){
+  const p={
+    jewelry:['1515562141207-7a88fb7ce338','1535632066927-ab7c9ab60908','1576053139778-7e32f2ae3cfd','1602751584552-8ba73aad10e1','1599643477877-530eb83abc8e','1611591437281-460bfbe1220a','1586878341523-6e49edbb22ea','1589128777073-263566ae5e4d','1601821765780-754fa98637be','1573408301185-9519f94816b5'],
+    makeup:['1596462502278-27bfdc403348','1512207846876-bb54ef5056fe','1522335789203-aabd1fc54bc9','1487412720507-e7ab37603c6f','1580828343064-fde4fc206bc6','1586495777744-4e6b21f7e1c9','1619451334792-150fd785ee74','1574275004869-6e5b3a5f5745','1493349116893-6a94cde17f8c','1543832923-44667a44c804'],
+    skincare:['1556228720-195a672e8a03','1571781926291-c477ebfd024b','1620916566398-39f1143ab7be','1631729371254-42c2892f0e6e','1601049541349-af6b79fe8e97','1598440947619-2c35fc9aa908','1609357605129-26f69add5d6e','1540555700478-4be289fbecef','1592136957897-b2b6ca21e10d','1543779009-1d4a0e49e3b3'],
+    hair:['1519699047748-de8e457a634e','1522337360788-8b13dee7a37e','1560066984-138dadb4c035','1583736459843-dae0a42bc5d2','1552642986-ccb41e7059e7','1562322140-8baeececf3df','1521590832167-7bcbfaa6381f','1595476108010-b4d1f102b1b1','1519699047748-de8e457a634e','1522337360788-8b13dee7a37e'],
+    baby:['1515488042361-ee00e0ddd4e4','1555252333-9f8e92e65df9','1586864387967-d02ef85d93e8','1559757175-5700dde675bc','1519340241574-2cec6aef0c01','1491013516836-7db643ee125a','1537151625747-768eb6cf92b2','1544367567-0f2fcb009e0b','1515488042361-ee00e0ddd4e4','1555252333-9f8e92e65df9'],
+    perfumes:['1541643600914-78b084683702','1470309864661-68328b2cd0a5','1558618666-fcd25c85cd64','1592945403407-9caf930b291c','1563170351-be82bc888aa4','1547887538-e3a2f32cb1cc','1585386959984-a4155224a1ad','1617897903246-719242758050','1594035910387-fea47794261f','1530092376999-2431865aa8df'],
+    clothes:['1445205170230-053b83016050','1490481651871-ab68de25d43d','1485968579580-b6d095142e6e','1496747611176-843222e1e57c','1434389677669-e08b4cac3105','1568252542512-9fe8fe9c87bb','1525507119028-ed4c629a60a3','1503342217505-b0a15ec3261c','1515886657613-9f3515b0c78f','1445205170230-053b83016050'],
+    household:['1484101403633-562f891dc89a','1556909114-f6e7ad7d3136','1493663284031-b7e3aefcae8e','1555041469-a586c61ea9bc','1586023492125-27b2c045efd7','1567538096630-e0c55bd6374c','1551298370-9d3d53740c72','1583847268964-b28dc8f51f92','1523413363574-c43a04b7de4f','1484101403633-562f891dc89a']
+  };
+  const ids=p[cat];
+  return Array.from({length:20},(_,i)=>`https://images.unsplash.com/photo-${ids[(i+off)%ids.length]}?w=600&h=600&fit=crop&q=80`);
+}
+
+const PRODUCTS=[
+  {id:1,name:'Celestial Gold Necklace',category:'jewelry',price:4999,originalPrice:8999,rating:4.8,reviews:342,badge:'Bestseller',description:'A breathtaking 18K gold-plated necklace featuring a celestial crescent moon pendant adorned with cubic zirconia crystals. Each piece is handcrafted to perfection, making it the ultimate luxury statement for every occasion.',details:{Material:'18K Gold Plated',Stone:'Cubic Zirconia',Length:'45cm + 5cm extender',Weight:'8g',Finish:'Matte Satin'},tags:['necklace','gold','celestial'],stock:12,images:mkImgs('jewelry',0)},
+  {id:2,name:'Rose Diamond Tennis Bracelet',category:'jewelry',price:6499,originalPrice:11999,rating:4.9,reviews:218,badge:'New',description:'Exquisite rose gold tennis bracelet featuring 36 round-cut AAA cubic zirconia stones. Set in a four-prong setting for maximum brilliance. A timeless piece for weddings, parties, and every occasion.',details:{Material:'Rose Gold Plated Silver',Stone:'AAA CZ Diamonds',Length:'18cm',Weight:'12g',Clasp:'Box Clasp'},tags:['bracelet','rose gold','diamond'],stock:8,images:mkImgs('jewelry',3)},
+  {id:3,name:'Pearl Drop Earrings',category:'jewelry',price:2999,originalPrice:4999,rating:4.7,reviews:156,badge:'Sale',description:'Elegant freshwater pearl drop earrings set in sterling silver. Each pearl hand-selected for lustrous glow. Ideal for bridal, formal, or everyday luxury wear.',details:{Material:'Sterling Silver',Pearl:'Freshwater',Size:'8mm Pearl',Length:'3.5cm',Back:'Push Back'},tags:['earrings','pearl','elegant'],stock:20,images:mkImgs('jewelry',5)},
+  {id:4,name:'Emerald Statement Ring',category:'jewelry',price:3499,originalPrice:5999,rating:4.6,reviews:89,badge:'Limited',description:'Bold cocktail ring with a stunning emerald-cut green CZ stone in gold-plated brass. Art-deco inspired with detailed filigree shoulders. Makes heads turn at every event.',details:{Material:'Gold Plated Brass',Stone:'Green CZ',Size:'Adjustable 5-9',Weight:'15g',Style:'Cocktail'},tags:['ring','emerald','statement'],stock:6,images:mkImgs('jewelry',7)},
+  {id:5,name:'Diamond Layered Set',category:'jewelry',price:7999,originalPrice:13999,rating:4.9,reviews:445,badge:'Premium',description:'Complete 5-piece jewelry set: layered necklace, stud earrings, cuff bracelet, and two stackable rings. Matching 18K gold with pavé diamond-style CZ. Luxury gift-boxed.',details:{Pieces:'5-Piece Set',Material:'18K Gold Plated',Stone:'Pavé CZ',Box:'Luxury Gift Box',Warranty:'6 months'},tags:['set','gold','gift'],stock:5,images:mkImgs('jewelry',0)},
+  {id:6,name:'Velvet Matte Lip Collection',category:'makeup',price:1999,originalPrice:3499,rating:4.8,reviews:567,badge:'Bestseller',description:'12 ultra-pigmented matte liquid lipsticks in one luxurious set. Long-wearing 16-hour formula. Iconic nudes, bold reds, and trendy mauves. Cruelty-free and vegan.',details:{Shades:'12 Colors',Formula:'Liquid Matte',Wear:'16 Hours',Type:'Cruelty-Free',Finish:'Velvet Matte'},tags:['lipstick','matte','vegan'],stock:25,images:mkImgs('makeup',0)},
+  {id:7,name:'Glow Master Highlighter Palette',category:'makeup',price:2499,originalPrice:4299,rating:4.9,reviews:334,badge:'New',description:'6-shade highlighter palette with champagne, rose gold, copper, bronze, pearl, and holographic finish. Buildable luminosity for a celestial glow.',details:{Shades:'6 Colors',Finish:'Luminous',Formula:'Pressed Powder',Size:'25g',Type:'Buildable'},tags:['highlighter','glow','palette'],stock:18,images:mkImgs('makeup',4)},
+  {id:8,name:'Dramatic Eye Palette',category:'makeup',price:3299,originalPrice:5499,rating:4.7,reviews:289,badge:'Sale',description:'Professional 18-shade eyeshadow palette with ultra-pigmented mattes, shimmers, and glitters. Specially formulated for Pakistani skin tones. Day-to-night transition shades.',details:{Shades:'18 Colors',Finish:'Mixed',Weight:'20g',Style:'Professional',Blendability:'Ultra High'},tags:['eyeshadow','palette','dramatic'],stock:15,images:mkImgs('makeup',8)},
+  {id:9,name:'HD Foundation Bundle',category:'makeup',price:3799,originalPrice:6299,rating:4.8,reviews:412,badge:'Premium',description:'Full-coverage HD liquid foundation with SPF 30. Medium-to-buildable formula blurring pores and fine lines. 20+ shades. Includes matching concealer.',details:{Coverage:'Full',SPF:'SPF 30',Type:'Liquid',Finish:'Satin-Matte',Size:'30ml + 8ml'},tags:['foundation','hd','spf'],stock:22,images:mkImgs('makeup',2)},
+  {id:10,name:'Luxury Brush Set (12pc)',category:'makeup',price:2799,originalPrice:4999,rating:4.9,reviews:198,badge:'Limited',description:'Professional 12-piece makeup brush set with vegan bristles and rose-gold metallic handles. Face, eye, and contour brushes in signature black velvet roll-up case.',details:{Pieces:'12 Brushes',Bristles:'Synthetic Vegan',Handles:'Rose Gold',Case:'Velvet Roll-up',Certification:'Cruelty-Free'},tags:['brushes','professional','rose gold'],stock:10,images:mkImgs('makeup',6)},
+  {id:11,name:'24K Gold Anti-Age Serum',category:'skincare',price:4299,originalPrice:7499,rating:4.9,reviews:623,badge:'Bestseller',description:'Luxurious 24K gold-infused serum with hyaluronic acid, retinol, and vitamin C. Targets fine lines, dark spots, uneven texture. Gold micro-particles for instant luminous effect.',details:{Size:'30ml','Key Ingredients':'24K Gold, HA, Retinol','Skin Type':'All Types',Use:'AM/PM',Results:'2-4 Weeks'},tags:['serum','gold','anti-aging'],stock:20,images:mkImgs('skincare',0)},
+  {id:12,name:'Rose & Pearl Brightening Kit',category:'skincare',price:5499,originalPrice:8999,rating:4.8,reviews:345,badge:'New',description:'5-step brightening routine: toner, enzyme exfoliator, vitamin C serum, moisturizer, and SPF 50 sunscreen. Formulated for South Asian skin tones. Reduces pigmentation in 4 weeks.',details:{Steps:'5 Products',Target:'Pigmentation',SPF:'SPF 50','Skin Type':'All',Results:'4 Weeks'},tags:['brightening','kit','rose'],stock:14,images:mkImgs('skincare',4)},
+  {id:13,name:'Hydra-Glow Sheet Masks (20pk)',category:'skincare',price:1499,originalPrice:2499,rating:4.7,reviews:789,badge:'Sale',description:'20 hydrating sheet masks infused with hyaluronic acid, aloe vera, and snail mucin. 4 hours of intense hydration per mask. Perfect for weekly self-care rituals. Dermatologist tested.',details:{Count:'20 Masks',Ingredients:'HA, Aloe, Snail Mucin',Duration:'20-25 mins','Skin Type':'All',Tested:'Dermatologist'},tags:['mask','hydrating','sheet mask'],stock:40,images:mkImgs('skincare',2)},
+  {id:14,name:'Black Diamond Detox Cleanser',category:'skincare',price:2299,originalPrice:3899,rating:4.8,reviews:234,badge:'Premium',description:'Activated charcoal and diamond powder luxury gel cleanser. Deep-cleanses pores while maintaining moisture barrier. Leaves skin clean, smooth, and glowing. Sulfate-free.',details:{Size:'150ml','Key Ingredients':'Charcoal, Diamond Powder',Formula:'Gel',Type:'Sulfate-Free','Skin Type':'Oily/Combination'},tags:['cleanser','charcoal','detox'],stock:28,images:mkImgs('skincare',6)},
+  {id:15,name:'Niacinamide Glow Toner',category:'skincare',price:1799,originalPrice:2999,rating:4.6,reviews:456,badge:'Bestseller',description:'10% niacinamide + 1% zinc toner for pore minimizing and sebum control. Reduces pores, blackheads, and blemishes within 7 days. Alcohol-free and lightweight.',details:{Size:'200ml',Niacinamide:'10%',Zinc:'1%',Alcohol:'Free',Results:'7 Days'},tags:['toner','niacinamide','pores'],stock:35,images:mkImgs('skincare',8)},
+  {id:16,name:'Argan Oil Luxury Hair Kit',category:'hair',price:3499,originalPrice:5999,rating:4.9,reviews:412,badge:'Bestseller',description:'Complete argan oil system: nourishing shampoo, deep conditioner, hair mask, leave-in serum, and heat protection spray. Transforms dry, damaged hair in just 3 washes.',details:{Products:'5-Piece Kit','Key Oil':'Moroccan Argan','Hair Type':'All',Size:'800ml Total',Result:'After 3 Washes'},tags:['argan','hair kit','moroccan'],stock:18,images:mkImgs('hair',0)},
+  {id:17,name:'Silk Hair Extensions (22")',category:'hair',price:7999,originalPrice:13999,rating:4.8,reviews:156,badge:'Premium',description:'100% Remy human hair clip-in extensions. 22-inch length with 8 pieces and 18 clips. Heat-styleable up to 230°C. Available in jet black, dark brown, and honey blonde.',details:{Length:'22 Inches',Weight:'120g',Pieces:'8 Pieces',Type:'100% Remy Human Hair',Heat:'Up to 230°C'},tags:['extensions','remy','clip-in'],stock:8,images:mkImgs('hair',5)},
+  {id:18,name:'Keratin Treatment Set',category:'hair',price:4999,originalPrice:8499,rating:4.7,reviews:234,badge:'New',description:'Professional keratin smoothing treatment for home use. Eliminates 95% of frizz for up to 3 months. Includes pre-treatment clarifying shampoo and after-care serum.',details:{'Frizz Reduction':'95%',Duration:'Up to 3 Months','Safe For':'Colored Hair',Kit:'3 Products',Size:'Total 450ml'},tags:['keratin','frizz','treatment'],stock:12,images:mkImgs('hair',3)},
+  {id:19,name:'Rosemary Growth Serum',category:'hair',price:1999,originalPrice:3499,rating:4.8,reviews:678,badge:'Sale',description:'Clinically proven rosemary and biotin growth serum. Stimulates dormant follicles and reduces hair fall by 60% in 30 days. Contains rosemary, biotin, caffeine, and castor oil.',details:{Size:'60ml','Key Ingredients':'Rosemary, Biotin, Caffeine',Results:'30 Days',Usage:'3x Weekly',Tested:'Dermatologist'},tags:['serum','growth','rosemary'],stock:30,images:mkImgs('hair',7)},
+  {id:20,name:'Organic Baby Essentials Kit',category:'baby',price:3299,originalPrice:5499,rating:4.9,reviews:289,badge:'Bestseller',description:'Complete organic baby care set: gentle shampoo, lotion, talc-free powder, diaper rash cream, and massage oil. 100% organic, hypoallergenic, dermatologist and pediatrician approved.',details:{Products:'5-Piece Set',Certification:'Organic',Fragrance:'Free',Tested:'Pediatrician',Age:'0+ Months'},tags:['organic','baby','hypoallergenic'],stock:22,images:mkImgs('baby',0)},
+  {id:21,name:'Luxury Swaddle Blanket Set',category:'baby',price:2499,originalPrice:3999,rating:4.8,reviews:345,badge:'New',description:'Set of 3 premium muslin swaddle blankets in pastel prints. 100% organic cotton, gets softer with every wash. 120×120cm, usable as nursing cover, stroller cover, or tummy mat.',details:{Count:'3 Blankets',Material:'100% Organic Muslin',Size:'120×120cm',Wash:'Machine Washable',Age:'0-6 Months'},tags:['swaddle','organic','muslin'],stock:16,images:mkImgs('baby',3)},
+  {id:22,name:'Baby Milestone Photo Kit',category:'baby',price:1799,originalPrice:2999,rating:4.7,reviews:123,badge:'Cute',description:'Complete milestone photography set with 12 wooden cards, star/moon/cloud props, faux fur mat, and floral wreath. Perfect for capturing 12 months of precious memories.',details:{Cards:'12 Milestone Cards',Props:'Star, Moon, Cloud',Mat:'Faux Fur',Wreath:'Floral',Theme:'Boho Pastel'},tags:['milestone','photography','baby'],stock:19,images:mkImgs('baby',5)},
+  {id:23,name:'Wooden Montessori Toy Set',category:'baby',price:2999,originalPrice:4999,rating:4.9,reviews:198,badge:'Premium',description:'12-piece Montessori wooden toy set for 6 months+. Includes shape sorter, stacking rings, rainbow stacker, peg dolls, and sensory blocks. Non-toxic beeswax finish.',details:{Pieces:'12 Toys',Age:'6+ Months',Material:'Natural Wood',Finish:'Beeswax',Certification:'Non-Toxic'},tags:['montessori','wooden','educational'],stock:11,images:mkImgs('baby',7)},
+  {id:24,name:'Oud Rose Prestige EDP',category:'perfumes',price:5999,originalPrice:9999,rating:4.9,reviews:567,badge:'Bestseller',description:'A masterpiece of oriental perfumery. Turkish rose and bergamot top, pure Indian oud and saffron heart, musk and amber base. 100ml EDP, 20-24 hour lasting. Handcrafted bottle.',details:{Size:'100ml',Concentration:'EDP',Longevity:'20-24 Hours',Origin:'Dubai Formula',Bottle:'Crystal Handcrafted'},tags:['oud','rose','oriental'],stock:15,images:mkImgs('perfumes',0)},
+  {id:25,name:'Floral Bloom Collection',category:'perfumes',price:4299,originalPrice:6999,rating:4.8,reviews:312,badge:'New',description:'Set of 3 mini EDPs in a luxury gift box: Jasmine Nights (30ml), Rose Garden (30ml), and Peony Dreams (30ml). Light, feminine, and long-lasting. 12-hour longevity each.',details:{Size:'3×30ml',Scents:'Jasmine, Rose, Peony',Concentration:'EDP',Longevity:'12 Hours',Box:'Luxury Gift Box'},tags:['floral','collection','gift'],stock:20,images:mkImgs('perfumes',4)},
+  {id:26,name:'Midnight Oud Attar',category:'perfumes',price:3499,originalPrice:5999,rating:4.9,reviews:234,badge:'Limited',description:'Traditional non-alcoholic Pakistani attar in pure oud base. Rich, smoky, intensely captivating. 12ml concentrated formula — single application lasts all day. Handcrafted brass dibbi.',details:{Size:'12ml',Type:'Non-Alcoholic Attar',Base:'Pure Oud',Longevity:'24+ Hours',Container:'Brass Dibbi'},tags:['attar','oud','non-alcoholic'],stock:9,images:mkImgs('perfumes',7)},
+  {id:27,name:'Arabian Nights EDP Spray',category:'perfumes',price:6999,originalPrice:11999,rating:4.8,reviews:445,badge:'Premium',description:'Intoxicating blend of agarwood, black pepper, cardamom, and creamy sandalwood. 200ml EDP with premium atomizer. Inspired by Dubai luxury perfumeries. Embossed gold presentation box.',details:{Size:'200ml',Concentration:'EDP','Top Note':'Black Pepper',Heart:'Cardamom',Base:'Sandalwood'},tags:['arabian','oud','sandalwood'],stock:7,images:mkImgs('perfumes',2)},
+  {id:28,name:'Luxury Embroidered Lawn Suit',category:'clothes',price:5999,originalPrice:9999,rating:4.9,reviews:456,badge:'Bestseller',description:'3-piece embroidered lawn suit with machine-embroidered kameez, printed cambric trouser, and chiffon dupatta with lace border. Premium quality. Unstitched. Ideal for Eid.',details:{Pieces:'3-Piece Unstitched',Fabric:'Premium Lawn',Work:'Machine Embroidered',Dupatta:'Chiffon',Season:'Summer'},tags:['lawn','embroidered','eid'],stock:25,images:mkImgs('clothes',0)},
+  {id:29,name:'Silk Abaya with Gold Work',category:'clothes',price:8999,originalPrice:14999,rating:4.8,reviews:234,badge:'Premium',description:'Opulent silk crepe abaya with intricate gold hand embroidery on cuffs and hem. Closed abaya with front buttons and belt. Available in jet black, midnight blue, deep burgundy.',details:{Fabric:'Silk Crepe',Work:'Hand Embroidery',Sizes:'S to XXL',Colors:'3 Available',Closure:'Button Front'},tags:['abaya','silk','gold'],stock:10,images:mkImgs('clothes',4)},
+  {id:30,name:'Velvet Party Dress',category:'clothes',price:6499,originalPrice:10999,rating:4.7,reviews:178,badge:'New',description:'Stunning ankle-length velvet party dress with cold-shoulder sleeves and deep V-back. Fully lined with silk. Emerald green, royal blue, or classic black. For weddings and formal dinners.',details:{Fabric:'Premium Velvet',Lining:'Silk',Length:'Ankle',Sleeve:'Cold Shoulder',Sizes:'XS-XL'},tags:['velvet','party','formal'],stock:12,images:mkImgs('clothes',7)},
+  {id:31,name:'Casual Kurti Bundle (5pcs)',category:'clothes',price:3999,originalPrice:6999,rating:4.8,reviews:567,badge:'Sale',description:'5 trendy casual kurties in premium cotton. Mix of digital prints and solid colors. Knee length with side slits. Machine washable. Perfect for daily wear, office, and casual outings.',details:{Count:'5 Kurties',Fabric:'Premium Cotton',Length:'Knee',Sizes:'S to XXL',Wash:'Machine Washable'},tags:['kurti','casual','cotton'],stock:30,images:mkImgs('clothes',2)},
+  {id:32,name:'Crystal Candle Holder Set',category:'household',price:3499,originalPrice:5999,rating:4.8,reviews:234,badge:'Bestseller',description:'Set of 3 hand-cut crystal glass candle holders in graduated heights. Catches and refracts light beautifully. Suitable for pillar and tea lights. Elegant centerpiece for any space.',details:{Count:'3 Holders',Material:'Hand-Cut Crystal',Heights:'12cm, 18cm, 24cm','Candle Type':'Pillar & Tea Light',Origin:'Bohemian Crystal'},tags:['crystal','candle','decor'],stock:18,images:mkImgs('household',0)},
+  {id:33,name:'Luxury Scented Candle Collection',category:'household',price:2999,originalPrice:4999,rating:4.9,reviews:456,badge:'New',description:'Set of 6 soy-wax scented candles in rose gold tins. Scents: Oud & Rose, Jasmine Nights, Vanilla Dreams, Sandalwood Bliss, Fresh Linen, Citrus Burst. 45 hours burn each.',details:{Count:'6 Candles',Wax:'100% Soy','Burn Time':'45 Hours Each',Container:'Rose Gold Tin',Scents:'6 Unique'},tags:['candle','soy','scented'],stock:22,images:mkImgs('household',4)},
+  {id:34,name:'Premium Bedding Set (6pcs)',category:'household',price:7999,originalPrice:12999,rating:4.8,reviews:178,badge:'Premium',description:'6-piece luxury bedding: duvet cover, fitted sheet, flat sheet, 2 pillowcases, 1 Euro sham. 1000 thread count Egyptian cotton sateen weave. Queen and king sizes available.',details:{Pieces:'6-Piece Set','Thread Count':'1000TC',Material:'Egyptian Cotton',Weave:'Sateen',Sizes:'Queen/King'},tags:['bedding','egyptian cotton','luxury'],stock:8,images:mkImgs('household',6)},
+  {id:35,name:'Rose Gold Kitchen Set (8pcs)',category:'household',price:4299,originalPrice:6999,rating:4.7,reviews:234,badge:'Sale',description:'Elegant 8-piece rose gold kitchen accessories: soap dispenser, dish brush, scrubber, towel holder, measuring spoons, salt & pepper grinder, utensil holder, toothpick holder.',details:{Pieces:'8 Items',Finish:'Rose Gold',Material:'Stainless Steel',Style:'Modern Minimalist',Use:'Kitchen Décor'},tags:['kitchen','rose gold','accessories'],stock:14,images:mkImgs('household',8)}
+];
+
+const CATEGORIES=[
+  {id:'all',name:'All Products',icon:'✨'},
+  {id:'jewelry',name:'Jewelry',icon:'💎'},
+  {id:'makeup',name:'Makeup',icon:'💄'},
+  {id:'skincare',name:'Skin Care',icon:'🧴'},
+  {id:'hair',name:'Hair',icon:'💇‍♀️'},
+  {id:'baby',name:'Baby',icon:'👶'},
+  {id:'perfumes',name:'Perfumes',icon:'🌸'},
+  {id:'clothes',name:'Clothes',icon:'👗'},
+  {id:'household',name:'Household',icon:'🏠'}
+];
+
+// ═══════════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════════
+let cart=[],currentCat='all',currentSearch='',activeProd=null,pmQty=1,selectedPay='jazzcash';
+let pm3dScene,pm3dRenderer,pm3dCamera,pm3dMesh,pm3dAnimId;
+let sh3dScene,sh3dRenderer,sh3dCamera,sh3dBoxes=[],sh3dMouseX=0,sh3dMouseY=0,sh3dIsDown=false,sh3dLastX=0,sh3dGroup;
+let sh3dRotX=0,sh3dRotY=0;
+let sliderIntervals={};
+
+// ═══════════════════════════════════════════════════════════════════
+// LOADER
+// ═══════════════════════════════════════════════════════════════════
+(()=>{
+  let pct=0;
+  const pctEl=document.getElementById('ld-pct');
+  const iv=setInterval(()=>{
+    pct+=Math.random()*18;
+    if(pct>=100){pct=100;clearInterval(iv);setTimeout(()=>{document.getElementById('loader').classList.add('hide');initAll();},300);}
+    pctEl.textContent=Math.floor(pct)+'%';
+  },120);
+})();
+
+function initAll(){
+  initCursor();
+  initParticles();
+  initCategories();
+  renderProducts(PRODUCTS);
+  initScrollReveal();
+  initCounters();
+  initShowcase3D();
+  initNavScroll();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CURSOR
+// ═══════════════════════════════════════════════════════════════════
+function initCursor(){
+  const c=document.getElementById('cur'),c2=document.getElementById('cur2');
+  let tx=0,ty=0,cx=0,cy=0;
+  document.addEventListener('mousemove',e=>{tx=e.clientX;ty=e.clientY;c.style.left=tx+'px';c.style.top=ty+'px';});
+  function animC(){cx+=(tx-cx)*.18;cy+=(ty-cy)*.18;c2.style.left=cx+'px';c2.style.top=cy+'px';requestAnimationFrame(animC);}
+  animC();
+  document.querySelectorAll('button,a,.pcard,.cat-btn,.pmc,.pmth,.ci-rm').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{c.style.width='18px';c.style.height='18px';c2.style.width='52px';c2.style.height='52px';c2.style.borderColor='rgba(255,26,140,1)';});
+    el.addEventListener('mouseleave',()=>{c.style.width='10px';c.style.height='10px';c2.style.width='36px';c2.style.height='36px';c2.style.borderColor='rgba(255,26,140,.6)';});
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// PARTICLES
+// ═══════════════════════════════════════════════════════════════════
+function initParticles(){
+  const canvas=document.getElementById('ptc');
+  const ctx=canvas.getContext('2d');
+  let W,H,pts=[];
+  function resize(){W=canvas.width=canvas.offsetWidth;H=canvas.height=canvas.offsetHeight;}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<80;i++) pts.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.5,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,a:Math.random()});
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    pts.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>W)p.vx*=-1;
+      if(p.y<0||p.y>H)p.vy*=-1;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,26,140,${p.a*.5+.1})`;ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// NAV SCROLL
+// ═══════════════════════════════════════════════════════════════════
+function initNavScroll(){
+  const nav=document.getElementById('nav');
+  window.addEventListener('scroll',()=>{nav.classList.toggle('scrolled',window.scrollY>60);});
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SCROLL REVEAL
+// ═══════════════════════════════════════════════════════════════════
+function initScrollReveal(){
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});
+  },{threshold:.12});
+  document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el=>obs.observe(el));
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// COUNTERS
+// ═══════════════════════════════════════════════════════════════════
+function initCounters(){
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{
+      if(!e.isIntersecting)return;
+      const el=e.target,target=+el.dataset.target;
+      let cur=0,step=target/60;
+      const iv=setInterval(()=>{cur=Math.min(cur+step,target);el.textContent=cur>=1000?Math.floor(cur).toLocaleString():(Number.isInteger(target)?Math.floor(cur):cur.toFixed(0));if(cur>=target){clearInterval(iv);el.textContent=target>=1000?target.toLocaleString():target;}},16);
+      obs.unobserve(el);
+    });
+  },{threshold:.5});
+  document.querySelectorAll('.stat-n[data-target]').forEach(el=>obs.observe(el));
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CATEGORIES
+// ═══════════════════════════════════════════════════════════════════
+function initCategories(){
+  const list=document.getElementById('cat-list');
+  list.innerHTML=CATEGORIES.map(c=>`<button class="cat-btn${c.id==='all'?' active':''}" onclick="filterCat('${c.id}')">${c.icon} ${c.name}</button>`).join('');
+}
+
+function filterCat(id){
+  currentCat=id;currentSearch='';
+  document.querySelectorAll('.cat-btn').forEach((b,i)=>b.classList.toggle('active',CATEGORIES[i].id===id));
+  const filtered=id==='all'?PRODUCTS:PRODUCTS.filter(p=>p.category===id);
+  renderProducts(filtered);
+  document.getElementById('prods').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function scrollToCats(){document.getElementById('cats').scrollIntoView({behavior:'smooth'});}
+
+// ═══════════════════════════════════════════════════════════════════
+// PRODUCTS RENDER
+// ═══════════════════════════════════════════════════════════════════
+function renderProducts(products){
+  const grid=document.getElementById('prods-grid');
+  if(!products.length){grid.innerHTML='<div class="cart-empty" style="grid-column:1/-1"><span class="ce-icon">🔍</span><p>No products found</p></div>';return;}
+  grid.innerHTML=products.map(p=>{
+    const disc=Math.round((1-p.price/p.originalPrice)*100);
+    const stars='★'.repeat(Math.floor(p.rating))+(p.rating%1>=.5?'☆':'');
+    return `
+    <div class="pcard reveal" data-id="${p.id}">
+      <div class="pc-img">
+        ${p.badge?`<div class="pc-badge">${p.badge}</div>`:''}
+        <img src="${p.images[0]}" alt="${p.name}" data-imgs='${JSON.stringify(p.images.slice(0,5))}' data-cur="0" loading="lazy">
+        <div class="pc-ov">
+          <button class="ov-btn" onclick="openPM(${p.id})">👁 View</button>
+          <button class="ov-btn pk" onclick="addToCart(${p.id});event.stopPropagation()">🛒 Add</button>
+        </div>
+        <div class="img-dots">${p.images.slice(0,5).map((_,i)=>`<div class="idot${i===0?' on':''}"></div>`).join('')}</div>
+      </div>
+      <div class="pc-body">
+        <div class="pc-cat">${CATEGORIES.find(c=>c.id===p.category)?.name||p.category}</div>
+        <div class="pc-name">${p.name}</div>
+        <div>
+          <span class="pc-stars">${stars}</span>
+          <span class="pc-rev">(${p.reviews})</span>
+        </div>
+        <div class="pc-price">
+          <span class="pc-cur">PKR ${p.price.toLocaleString()}</span>
+          <span class="pc-ori">PKR ${p.originalPrice.toLocaleString()}</span>
+          <span class="pc-disc">-${disc}%</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Init card sliders
+  grid.querySelectorAll('.pcard').forEach(card=>{
+    const img=card.querySelector('img');
+    const dots=card.querySelectorAll('.idot');
+    const imgs=JSON.parse(img.dataset.imgs);
+    let cur=0,iv;
+    card.addEventListener('mouseenter',()=>{
+      iv=setInterval(()=>{
+        cur=(cur+1)%imgs.length;
+        img.src=imgs[cur];
+        img.dataset.cur=cur;
+        dots.forEach((d,i)=>d.classList.toggle('on',i===cur));
+      },1000);
+    });
+    card.addEventListener('mouseleave',()=>{clearInterval(iv);cur=0;img.src=imgs[0];dots.forEach((d,i)=>d.classList.toggle('on',i===0));});
+    card.addEventListener('click',()=>openPM(+card.dataset.id));
+  });
+
+  // Re-observe for scroll animations
+  const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});},{threshold:.08});
+  grid.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// PRODUCT MODAL
+// ═══════════════════════════════════════════════════════════════════
+function openPM(id){
+  const p=PRODUCTS.find(x=>x.id===id);
+  if(!p)return;
+  activeProd=p;pmQty=1;
+  document.getElementById('pm').classList.add('on');
+  document.body.style.overflow='hidden';
+
+  // Main image
+  const mainImg=document.getElementById('pm-main');
+  mainImg.src=p.images[0];
+
+  // Thumbnails
+  const thumbs=document.getElementById('pm-thumbs');
+  thumbs.innerHTML=p.images.slice(0,12).map((img,i)=>`<img class="pmth${i===0?' on':''}" src="${img}" alt="" onclick="setPMImg(this,'${img}')">`).join('');
+
+  // Details panel
+  const disc=Math.round((1-p.price/p.originalPrice)*100);
+  const stars='★'.repeat(Math.floor(p.rating))+(p.rating%1>=.5?'☆':'');
+  document.getElementById('pm-right').innerHTML=`
+    <div class="pm-cat">${CATEGORIES.find(c=>c.id===p.category)?.name||p.category}</div>
+    <div class="pm-name">${p.name}</div>
+    <div><span class="pc-stars" style="font-size:.9rem">${stars}</span><span class="pc-rev" style="font-size:.75rem">(${p.reviews} reviews)</span></div>
+    <div class="pm-pr">
+      <span class="pm-price">PKR ${p.price.toLocaleString()}</span>
+      <span class="pm-orig">PKR ${p.originalPrice.toLocaleString()}</span>
+      <span class="pm-save">Save ${disc}%</span>
+    </div>
+    <div class="pm-div"></div>
+    <div class="pm-desc">${p.description}</div>
+    <div class="pm-div"></div>
+    <div style="font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:var(--gray);margin-bottom:10px;">Product Details</div>
+    <div class="pm-det-grid">
+      ${Object.entries(p.details).map(([k,v])=>`<div class="pm-det"><div class="pm-det-l">${k}</div><div class="pm-det-v">${v}</div></div>`).join('')}
+    </div>
+    <div class="pm-div"></div>
+    <div class="qty-row">
+      <span class="qty-lbl">Quantity</span>
+      <div class="qty-ctrl">
+        <button class="qty-b" onclick="chgQty(-1)">−</button>
+        <div class="qty-v" id="qty-v">1</div>
+        <button class="qty-b" onclick="chgQty(1)">+</button>
+      </div>
+      <span style="font-size:.75rem;color:var(--gray)">${p.stock} in stock</span>
+    </div>
+    <div class="pm-acts">
+      <button class="btn-wa" onclick="orderWA()">💬 Order via WhatsApp</button>
+      <button class="btn-cart-add" onclick="addToCartModal()">🛒 Add to Cart</button>
+      <button class="btn-o" style="padding:13px;font-size:.72rem" onclick="closePM();openCheckout()">💳 Buy Now – Checkout</button>
+    </div>
+    <div style="font-size:.68rem;color:var(--gray);text-align:center">
+      🚚 Free delivery on orders above PKR 2,000<br>
+      ↩ 7-day easy returns · ✓ Authentic products guaranteed
+    </div>
+  `;
+
+  // 3D viewer
+  init3DProductViewer(p.images[0]);
+}
+
+function setPMImg(el,src){
+  document.getElementById('pm-main').src=src;
+  document.querySelectorAll('.pmth').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  // Update 3D texture
+  if(pm3dMesh){
+    const loader=new THREE.TextureLoader();
+    loader.crossOrigin='anonymous';
+    loader.load(src,tex=>{
+      tex.minFilter=THREE.LinearFilter;
+      pm3dMesh.material.forEach(m=>m.map=tex,m=>m.needsUpdate=true);
+      pm3dMesh.material.forEach(m=>{m.map=tex;m.needsUpdate=true;});
+    });
+  }
+}
+
+function chgQty(d){pmQty=Math.max(1,Math.min(activeProd?.stock||99,pmQty+d));document.getElementById('qty-v').textContent=pmQty;}
+
+function closePM(){
+  document.getElementById('pm').classList.remove('on');
+  document.body.style.overflow='';
+  if(pm3dAnimId){cancelAnimationFrame(pm3dAnimId);pm3dAnimId=null;}
+  if(pm3dRenderer){pm3dRenderer.dispose();pm3dRenderer=null;}
+  pm3dMesh=null;pm3dScene=null;
+}
+
+function orderWA(){
+  if(!activeProd)return;
+  const p=activeProd;
+  const msg=encodeURIComponent(`🌸 *Order from Glam Mart by Jiya Ahmad*\n\n🛍 *Product:* ${p.name}\n💰 *Price:* PKR ${p.price.toLocaleString()}\n📦 *Quantity:* ${pmQty}\n💵 *Total:* PKR ${(p.price*pmQty).toLocaleString()}\n\nPlease confirm availability and provide delivery details.`);
+  window.open(`https://wa.me/${STORE.whatsapp.replace(/[^0-9]/g,'')}?text=${msg}`,'_blank');
+}
+
+function openWhatsApp(){
+  const msg=encodeURIComponent(`Hi! I'm interested in your products at Glam Mart by Jiya Ahmad. Can you please help me?`);
+  window.open(`https://wa.me/${STORE.whatsapp.replace(/[^0-9]/g,'')}?text=${msg}`,'_blank');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// THREE.JS – PRODUCT DETAIL 3D VIEWER
+// ═══════════════════════════════════════════════════════════════════
+function init3DProductViewer(imgUrl){
+  if(pm3dAnimId)cancelAnimationFrame(pm3dAnimId);
+  if(pm3dRenderer)pm3dRenderer.dispose();
+
+  const canvas=document.getElementById('pm3d');
+  const W=canvas.clientWidth,H=canvas.clientHeight||260;
+  canvas.width=W;canvas.height=H;
+
+  pm3dScene=new THREE.Scene();
+  pm3dCamera=new THREE.PerspectiveCamera(45,W/H,.1,100);
+  pm3dCamera.position.set(0,0,3.5);
+
+  pm3dRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  pm3dRenderer.setSize(W,H);
+  pm3dRenderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  pm3dRenderer.setClearColor(0x000000,0);
+
+  // Lights
+  const amb=new THREE.AmbientLight(0xffffff,.4);
+  pm3dScene.add(amb);
+  const pinkL=new THREE.PointLight(0xff1a8c,2,10);
+  pinkL.position.set(3,3,3);pm3dScene.add(pinkL);
+  const pinkL2=new THREE.PointLight(0xff6ec7,1,10);
+  pinkL2.position.set(-3,-2,2);pm3dScene.add(pinkL2);
+  const goldL=new THREE.PointLight(0xc9a96e,1.5,10);
+  goldL.position.set(0,3,-2);pm3dScene.add(goldL);
+
+  // Geometry – product box
+  const geo=new THREE.BoxGeometry(2,2,.15);
+  const mats=[];
+  for(let i=0;i<6;i++){
+    mats.push(new THREE.MeshStandardMaterial({color:0x111111,metalness:.8,roughness:.2}));
+  }
+  pm3dMesh=new THREE.Mesh(geo,mats);
+  pm3dScene.add(pm3dMesh);
+
+  // Load texture
+  const loader=new THREE.TextureLoader();
+  loader.crossOrigin='anonymous';
+  loader.load(imgUrl,tex=>{
+    tex.minFilter=THREE.LinearFilter;
+    mats[4].map=tex;mats[4].needsUpdate=true; // front face
+    mats[5].map=tex;mats[5].needsUpdate=true; // back face
+  },undefined,()=>{
+    // fallback: pink emissive
+    mats.forEach(m=>{m.color.set(0x1a0010);m.emissive.set(0xff1a8c);m.emissiveIntensity=.3;});
+  });
+
+  // Frame outline
+  const edges=new THREE.EdgesGeometry(geo);
+  const lineMat=new THREE.LineBasicMaterial({color:0xff1a8c,transparent:true,opacity:.6});
+  const wireframe=new THREE.LineSegments(edges,lineMat);
+  pm3dScene.add(wireframe);
+
+  let t=0;
+  function animate3D(){
+    pm3dAnimId=requestAnimationFrame(animate3D);
+    t+=.008;
+    pm3dMesh.rotation.y=t;
+    pm3dMesh.rotation.x=Math.sin(t*.4)*.15;
+    wireframe.rotation.copy(pm3dMesh.rotation);
+    pinkL.intensity=2+Math.sin(t*2)*.5;
+    pm3dRenderer.render(pm3dScene,pm3dCamera);
+  }
+  animate3D();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// THREE.JS – 3D SHOWCASE
+// ═══════════════════════════════════════════════════════════════════
+function initShowcase3D(){
+  const canvas=document.getElementById('cv3d');
+  const W=canvas.clientWidth,H=canvas.clientHeight;
+  canvas.width=W;canvas.height=H;
+
+  sh3dScene=new THREE.Scene();
+  sh3dCamera=new THREE.PerspectiveCamera(55,W/H,.1,200);
+  sh3dCamera.position.set(0,2,14);
+  sh3dCamera.lookAt(0,0,0);
+
+  sh3dRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  sh3dRenderer.setSize(W,H);
+  sh3dRenderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  sh3dRenderer.setClearColor(0x000000,0);
+
+  // Lights
+  sh3dScene.add(new THREE.AmbientLight(0x222222,1.5));
+  const pL=new THREE.PointLight(0xff1a8c,3,30);pL.position.set(0,5,5);sh3dScene.add(pL);
+  const pL2=new THREE.PointLight(0xff6ec7,2,30);pL2.position.set(-8,-3,3);sh3dScene.add(pL2);
+  const gL=new THREE.PointLight(0xc9a96e,1.5,30);gL.position.set(8,3,-2);sh3dScene.add(gL);
+
+  // Group
+  sh3dGroup=new THREE.Group();
+  sh3dScene.add(sh3dGroup);
+
+  // Floating particles in scene
+  const pgeo=new THREE.BufferGeometry();
+  const pc=200,pp=new Float32Array(pc*3);
+  for(let i=0;i<pc;i++){pp[i*3]=(Math.random()-.5)*30;pp[i*3+1]=(Math.random()-.5)*20;pp[i*3+2]=(Math.random()-.5)*20;}
+  pgeo.setAttribute('position',new THREE.BufferAttribute(pp,3));
+  const pmMat=new THREE.PointsMaterial({color:0xff1a8c,size:.08,transparent:true,opacity:.6});
+  sh3dScene.add(new THREE.Points(pgeo,pmMat));
+
+  // Create product boxes in circle
+  const catProds=CATEGORIES.slice(1).map(cat=>PRODUCTS.find(p=>p.category===cat.id)).filter(Boolean);
+  const radius=5.5,count=catProds.length;
+  const loader=new THREE.TextureLoader();
+  loader.crossOrigin='anonymous';
+
+  catProds.forEach((prod,i)=>{
+    const angle=(i/count)*Math.PI*2;
+    const x=Math.cos(angle)*radius;
+    const z=Math.sin(angle)*radius;
+
+    const geo=new THREE.BoxGeometry(1.6,1.6,.12);
+    const mats=[];
+    for(let m=0;m<6;m++){
+      mats.push(new THREE.MeshStandardMaterial({
+        color:0x0d0d0d,metalness:.9,roughness:.15,
+        emissive:0xff1a8c,emissiveIntensity:.05
+      }));
+    }
+    const mesh=new THREE.Mesh(geo,mats);
+    mesh.position.set(x,0,z);
+    mesh.rotation.y=-angle+(Math.PI/2);
+    mesh.userData={prodId:prod.id,baseY:0};
+
+    // Load product image as texture
+    loader.load(prod.images[0],tex=>{
+      tex.minFilter=THREE.LinearFilter;
+      mats[4].map=tex;mats[4].needsUpdate=true;
+      mats[5].map=tex;mats[5].needsUpdate=true;
+    });
+
+    // Edge glow
+    const edges=new THREE.EdgesGeometry(geo);
+    const eMat=new THREE.LineBasicMaterial({color:0xff1a8c,transparent:true,opacity:.4});
+    mesh.add(new THREE.LineSegments(edges,eMat));
+
+    sh3dGroup.add(mesh);
+    sh3dBoxes.push(mesh);
+  });
+
+  // Mouse/touch controls
+  canvas.addEventListener('mousedown',e=>{sh3dIsDown=true;sh3dLastX=e.clientX;});
+  canvas.addEventListener('mousemove',e=>{
+    sh3dMouseX=e.clientX;sh3dMouseY=e.clientY;
+    if(sh3dIsDown){sh3dRotY+=(e.clientX-sh3dLastX)*.005;sh3dLastX=e.clientX;}
+  });
+  canvas.addEventListener('mouseup',()=>sh3dIsDown=false);
+  canvas.addEventListener('mouseleave',()=>sh3dIsDown=false);
+  canvas.addEventListener('wheel',e=>{sh3dCamera.position.z=Math.max(6,Math.min(20,sh3dCamera.position.z+e.deltaY*.02));},{passive:true});
+
+  // Click detection
+  const raycaster=new THREE.Raycaster();
+  const mouse=new THREE.Vector2();
+  canvas.addEventListener('click',e=>{
+    const rect=canvas.getBoundingClientRect();
+    mouse.x=((e.clientX-rect.left)/W)*2-1;
+    mouse.y=-((e.clientY-rect.top)/H)*2+1;
+    raycaster.setFromCamera(mouse,sh3dCamera);
+    const hits=raycaster.intersectObjects(sh3dBoxes);
+    if(hits.length>0){
+      const obj=hits[0].object;
+      if(obj.userData.prodId)openPM(obj.userData.prodId);
+    }
+  });
+
+  // Resize
+  window.addEventListener('resize',()=>{
+    const nW=canvas.clientWidth,nH=canvas.clientHeight;
+    sh3dCamera.aspect=nW/nH;sh3dCamera.updateProjectionMatrix();
+    sh3dRenderer.setSize(nW,nH);
+  });
+
+  let t3d=0;
+  function animateShowcase(){
+    requestAnimationFrame(animateShowcase);
+    t3d+=.006;
+
+    // Auto-rotate group slowly when not dragging
+    if(!sh3dIsDown)sh3dRotY+=.003;
+    sh3dGroup.rotation.y=sh3dRotY;
+
+    // Float each box
+    sh3dBoxes.forEach((box,i)=>{
+      box.position.y=Math.sin(t3d+i*0.8)*0.3;
+      box.rotation.x=Math.sin(t3d*.5+i)*0.04;
+    });
+
+    // Camera subtle movement
+    sh3dCamera.position.y=1.5+Math.sin(t3d*.3)*.5;
+    sh3dCamera.lookAt(0,0,0);
+
+    sh3dRenderer.render(sh3dScene,sh3dCamera);
+  }
+  animateShowcase();
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CART
+// ═══════════════════════════════════════════════════════════════════
+function addToCart(id,qty=1){
+  const p=PRODUCTS.find(x=>x.id===id);
+  if(!p)return;
+  const ex=cart.find(x=>x.id===id);
+  if(ex)ex.qty=Math.min(ex.qty+qty,p.stock);
+  else cart.push({id,qty,name:p.name,price:p.price,img:p.images[0]});
+  updateCartBadge();
+  showToast(`"${p.name}" added to cart 🛒`);
+}
+
+function addToCartModal(){
+  if(!activeProd)return;
+  addToCart(activeProd.id,pmQty);
+  closePM();
+}
+
+function updateCartBadge(){
+  const total=cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cart-badge').textContent=total;
+}
+
+function openCart(){
+  document.getElementById('cm').classList.add('on');
+  document.body.style.overflow='hidden';
+  renderCart();
+}
+
+function closeCart(){document.getElementById('cm').classList.remove('on');document.body.style.overflow='';}
+
+function renderCart(){
+  const body=document.getElementById('cm-body');
+  const ft=document.getElementById('cm-ft');
+  if(!cart.length){
+    body.innerHTML='<div class="cart-empty"><span class="ce-icon">🛒</span><p>Your cart is empty</p><p style="font-size:.75rem;margin-top:8px;color:var(--gray)">Start adding some luxury!</p></div>';
+    ft.innerHTML='';return;
+  }
+  body.innerHTML=cart.map(i=>`
+    <div class="ci">
+      <img src="${i.img}" alt="${i.name}">
+      <div class="ci-info">
+        <div class="ci-name">${i.name}</div>
+        <div class="ci-price">PKR ${i.price.toLocaleString()}</div>
+        <div class="ci-qty">Qty: ${i.qty}</div>
+      </div>
+      <button class="ci-rm" onclick="removeFromCart(${i.id})">✕</button>
+    </div>`).join('');
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  ft.innerHTML=`
+    <div class="cm-total"><span>Total</span><span>PKR ${total.toLocaleString()}</span></div>
+    <button class="btn-p" style="width:100%;padding:16px;font-size:.72rem;margin-bottom:10px" onclick="closeCart();openCheckout()">Checkout ✦</button>
+    <button class="btn-wa" onclick="cartWhatsApp()">💬 Order via WhatsApp</button>`;
+}
+
+function removeFromCart(id){cart=cart.filter(i=>i.id!==id);updateCartBadge();renderCart();}
+
+function cartWhatsApp(){
+  const lines=cart.map(i=>`• ${i.name} × ${i.qty} = PKR ${(i.price*i.qty).toLocaleString()}`).join('\n');
+  const total=cart.reduce((s,i)=>s+i.price*i.qty,0);
+  const msg=encodeURIComponent(`🌸 *Cart Order – Glam Mart by Jiya Ahmad*\n\n${lines}\n\n💰 *Total: PKR ${total.toLocaleString()}*\n\nPlease confirm my order and provide delivery details. Thank you!`);
+  window.open(`https://wa.me/${STORE.whatsapp.replace(/[^0-9]/g,'')}?text=${msg}`,'_blank');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// CHECKOUT
+// ═══════════════════════════════════════════════════════════════════
+function openCheckout(){
+  document.getElementById('chm').classList.add('on');
+  document.body.style.overflow='hidden';
+  renderOrderSummary();
+}
+
+function closeCheckout(){document.getElementById('chm').classList.remove('on');document.body.style.overflow='';}
+
+function renderOrderSummary(){
+  const items=activeProd&&!cart.length?[{name:activeProd.name,price:activeProd.price,qty:pmQty,img:activeProd.images[0]}]:cart;
+  if(!items.length)return;
+  const total=items.reduce((s,i)=>s+i.price*i.qty,0);
+  const ship=total>=2000?0:150;
+  document.getElementById('ord-sum').innerHTML=`
+    <div class="os-title">Order Summary</div>
+    ${items.map(i=>`<div class="os-row"><span>${i.name} × ${i.qty}</span><span>PKR ${(i.price*i.qty).toLocaleString()}</span></div>`).join('')}
+    <div class="os-row"><span>Shipping</span><span>${ship===0?'<span style="color:var(--pink)">FREE</span>':'PKR '+ship}</span></div>
+    <div class="os-total"><span>Total</span><span>PKR ${(total+ship).toLocaleString()}</span></div>`;
+}
+
+function selectPay(el,method){
+  selectedPay=method;
+  document.querySelectorAll('.pmc').forEach(p=>p.classList.remove('sel'));
+  el.classList.add('sel');
+  const info=document.getElementById('pay-info');
+  const payMap={
+    jazzcash:`<strong>JazzCash Payment Details</strong>Account: <strong>0300-1234567</strong><br>Title: <strong>Jiya Ahmad</strong><br>After payment, send screenshot on WhatsApp.`,
+    easypaisa:`<strong>Easypaisa Payment Details</strong>Account: <strong>0300-7654321</strong><br>Title: <strong>Jiya Ahmad</strong><br>After payment, send screenshot on WhatsApp.`,
+    cod:`<strong>Cash on Delivery</strong>Pay in cash when your order arrives. COD available across Pakistan.<br>Delivery: 2-5 working days.`,
+    bank:`<strong>Bank Transfer Details</strong>Bank: <strong>HBL</strong><br>Account: <strong>12345-6789-01</strong><br>Title: <strong>Jiya Ahmad Glam Mart</strong><br>Send receipt on WhatsApp.`
+  };
+  info.innerHTML=payMap[method]||payMap.jazzcash;
+}
+
+function placeOrder(){
+  const name=document.getElementById('ch-name').value.trim();
+  const phone=document.getElementById('ch-phone').value.trim();
+  const city=document.getElementById('ch-city').value.trim();
+  const addr=document.getElementById('ch-addr').value.trim();
+  const note=document.getElementById('ch-note').value.trim();
+  if(!name||!phone||!city||!addr){showToast('Please fill all required fields ✍');return;}
+
+  const items=activeProd&&!cart.length?[{name:activeProd.name,price:activeProd.price,qty:pmQty}]:cart;
+  const total=items.reduce((s,i)=>s+i.price*i.qty,0);
+  const ship=total>=2000?0:150;
+  const payLabels={jazzcash:'JazzCash',easypaisa:'Easypaisa',cod:'Cash on Delivery',bank:'Bank Transfer'};
+  const itemLines=items.map(i=>`• ${i.name} × ${i.qty} = PKR ${(i.price*i.qty).toLocaleString()}`).join('\n');
+
+  const msg=encodeURIComponent(`🌸 *NEW ORDER – Glam Mart by Jiya Ahmad*\n\n👤 *Name:* ${name}\n📱 *Phone:* ${phone}\n🏙 *City:* ${city}\n📍 *Address:* ${addr}\n${note?`📝 *Notes:* ${note}\n`:''}\n🛍 *Order Items:*\n${itemLines}\n🚚 Shipping: PKR ${ship}\n💰 *Grand Total: PKR ${(total+ship).toLocaleString()}*\n💳 *Payment:* ${payLabels[selectedPay]}\n\nThank you for ordering from Glam Mart! 🌸`);
+
+  window.open(`https://wa.me/${STORE.whatsapp.replace(/[^0-9]/g,'')}?text=${msg}`,'_blank');
+  closeCheckout();
+  cart=[];updateCartBadge();
+  showToast('Order placed! Redirecting to WhatsApp 💬');
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// SEARCH
+// ═══════════════════════════════════════════════════════════════════
+function openSearch(){document.getElementById('srch-ov').classList.add('on');setTimeout(()=>document.getElementById('srch-inp').focus(),100);}
+function closeSearch(){document.getElementById('srch-ov').classList.remove('on');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSearch();closePM();closeCart();closeCheckout();}});
+
+function doSearch(q){
+  const res=document.getElementById('srch-results');
+  if(!q.trim()){res.innerHTML='';return;}
+  const found=PRODUCTS.filter(p=>p.name.toLowerCase().includes(q.toLowerCase())||p.category.toLowerCase().includes(q.toLowerCase())||p.tags.some(t=>t.includes(q.toLowerCase()))).slice(0,12);
+  res.innerHTML=found.map(p=>`
+    <div class="sr-item" onclick="closeSearch();openPM(${p.id})">
+      <img class="sr-img" src="${p.images[0]}" alt="">
+      <div><div class="sr-name">${p.name}</div><div class="sr-price">PKR ${p.price.toLocaleString()}</div></div>
+    </div>`).join('');
+}
+
+function filterBySearch(q){
+  currentSearch=q.toLowerCase();
+  const filtered=PRODUCTS.filter(p=>{
+    const matchCat=currentCat==='all'||p.category===currentCat;
+    const matchQ=!q||p.name.toLowerCase().includes(q)||p.tags.some(t=>t.includes(q));
+    return matchCat&&matchQ;
+  });
+  renderProducts(filtered);
+}
+
+// ═══════════════════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),3200);
+}
+</script>
+</body>
+</html>
